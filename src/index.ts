@@ -3,17 +3,19 @@ import lavoroConfig from "../config/lavoro";
 import pino from "pino";
 import { Inspire } from "../jobs/Inspire";
 
-export const logger = pino({
-  transport: {
-    target: "pino-pretty",
-    options: {
-      colorize: true,
+export const logger = new Logger(
+  pino({
+    transport: {
+      target: "pino-pretty",
+      options: {
+        colorize: true,
+      },
     },
-  },
-  level: process.env.LOG_LEVEL || "info",
-});
+    level: process.env.LOG_LEVEL || "info",
+  }),
+);
 
-const lavoro = new Queue({ ...lavoroConfig, logger: new Logger(logger) });
+const lavoro = new Queue({ ...lavoroConfig, logger });
 Job.setDefaultQueueServiceResolver(async () => lavoro);
 
 const main = async () => {
